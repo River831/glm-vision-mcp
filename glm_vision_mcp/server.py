@@ -89,9 +89,16 @@ def _run_stdio() -> None:
     mcp.run("stdio")
 
 
-def _http_serve(port: int) -> None:
-    """可选 SSE 模式，便于调试。注意：SSE 无鉴权，仅限本机测试使用。"""
-    mcp.run("sse", host="127.0.0.1", port=port)
+def _http_serve(transport: str, host: str, port: int) -> None:
+    """以 SSE / streamable-http 模式监听，供云端托管（如魔搭）使用。
+
+    云端环境要求监听 0.0.0.0（对外可访问），本地调试监听 127.0.0.1。
+    """
+    if transport == "streamable-http":
+        mcp.run("streamable-http", host=host, port=port)
+    else:
+        # SSE：魔搭托管通过 /sse 端点连接。
+        mcp.run("sse", host=host, port=port)
 
 
 def main() -> None:
@@ -102,21 +109,25 @@ def main() -> None:
         "--transport",
         choices=["stdio", "sse", "streamable-http"],
         default="stdio",
-        help="MCP 传输方式，默认 stdio（魔搭托管用 --transport stdio）",
+        help="MCP 传输方式：stdio（本地）/ sse / streamable-http（云端托管）",
     )
     parser.add_argument(
-        "--sse",
-        metavar="PORT",
+        "--host",
+        default="127.0.0.1",
+        help="监听地址，云端托管用 0.0.0.0，本地调试用 127.0.0.1",
+    )
+    parser.add_argument(
+        "--port",
         type=int,
-        default=None,
-        help="以 SSE 模式监听本机端口（本地调试用，无鉴权，勿暴露公网）",
+        default=8000,
+        help="监听端口，默认 8000",
     )
     args = parser.parse_args()
 
-    if args.transport == "sse" or args.sse:
-        _http_serve(args.sse or 8000)
-    else:
+    if args.transport == "stdio":
         _run_stdio()
+    else:
+        _http_serve(args.transport, args.host, args.port)
 
 
 if __name__ == "__main__":
