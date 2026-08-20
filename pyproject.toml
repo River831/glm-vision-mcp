@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "glm-vision-mcp"
+name = "glm-vision-mcp-river831"
 version = "1.0.0"
 description = "GLM-4.6V-Flash vision MCP server (Zhipu AI). Exposes analyze_image for image understanding / OCR."
 readme = "README.md"
@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-glm-vision-mcp = "glm_vision_mcp.server:main"
+glm-vision-mcp-river831 = "glm_vision_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["glm_vision_mcp"]
